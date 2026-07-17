@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Хост: 127.0.0.1
--- Время создания: Июл 17 2026 г., 20:21
+-- Время создания: Июл 17 2026 г., 21:56
 -- Версия сервера: 10.4.32-MariaDB
 -- Версия PHP: 8.2.12
 
@@ -39,31 +39,6 @@ CREATE TABLE `access_rights` (
 INSERT INTO `access_rights` (`ID_Access_rights`, `Name`) VALUES
 (1, 'Administrator'),
 (2, 'User');
-
--- --------------------------------------------------------
-
---
--- Структура таблицы `categories`
---
-
-CREATE TABLE `categories` (
-  `ID_Category` int(11) NOT NULL,
-  `Name` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Дамп данных таблицы `categories`
---
-
-INSERT INTO `categories` (`ID_Category`, `Name`) VALUES
-(1, 'English'),
-(2, 'Spanish'),
-(3, 'German'),
-(4, 'French'),
-(5, 'Korean'),
-(6, 'Portuguese'),
-(7, 'Chinese'),
-(8, 'Japanese');
 
 -- --------------------------------------------------------
 
@@ -121,26 +96,12 @@ CREATE TABLE `enrollments` (
 --
 
 INSERT INTO `enrollments` (`ID_Enrollment`, `ID_Users`, `ID_Course`, `Enrollment_date`, `Status`) VALUES
-(1, 2, 1, '2026-06-20', 'Confirmed'),
-(2, 2, 4, '2026-06-22', 'Completed'),
-(3, 3, 6, '2026-06-23', 'Pending'),
-(4, 3, 9, '2026-06-24', 'Confirmed'),
-(5, 4, 12, '2026-06-25', 'Pending'),
-(6, 4, 15, '2026-06-26', 'Confirmed');
-
--- --------------------------------------------------------
-
---
--- Структура таблицы `languages`
---
-
-CREATE TABLE `languages` (
-  `ID_Language` int(11) NOT NULL,
-  `Name` varchar(50) NOT NULL,
-  `Level` varchar(20) NOT NULL,
-  `Description` text NOT NULL,
-  `Image` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+(1, 2, 12, '2026-06-20', 'Confirmed'),
+(2, 2, 13, '2026-06-22', 'Completed'),
+(3, 3, 16, '2026-06-23', 'Pending'),
+(4, 3, 18, '2026-06-24', 'Confirmed'),
+(5, 4, 23, '2026-06-25', 'Pending'),
+(6, 4, 24, '2026-06-26', 'Confirmed');
 
 -- --------------------------------------------------------
 
@@ -167,6 +128,54 @@ INSERT INTO `users` (`ID_Users`, `ID_Access_rights`, `Full_name`, `Email`, `Phon
 (3, 2, 'Igor Zelenov', 'igor@mail.com', '+749522222222', 'password'),
 (4, 2, 'Vlad Savelievew', 'vlad@mail.com', '+749533333333', 'qwerty'),
 (11, 2, '1231321', '1321231@fafaf', '+749533333333', '$2y$10$sQy4cUGC7Ij3nsJL6qo1gO.gHWBJBhywSz7Cf8TFXSM7fjdHf0Ho.');
+
+--
+-- Индексы сохранённых таблиц
+--
+
+--
+-- Индексы таблицы `access_rights`
+--
+ALTER TABLE `access_rights`
+  ADD PRIMARY KEY (`ID_Access_rights`);
+
+--
+-- Индексы таблицы `coursecards`
+--
+ALTER TABLE `coursecards`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- Индексы таблицы `enrollments`
+--
+ALTER TABLE `enrollments`
+  ADD PRIMARY KEY (`ID_Enrollment`),
+  ADD KEY `fk_enrollments_users` (`ID_Users`),
+  ADD KEY `fk_enrollments_course` (`ID_Course`);
+
+--
+-- Индексы таблицы `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`ID_Users`),
+  ADD KEY `fk_users_access` (`ID_Access_rights`);
+
+--
+-- Ограничения внешнего ключа сохраненных таблиц
+--
+
+--
+-- Ограничения внешнего ключа таблицы `enrollments`
+--
+ALTER TABLE `enrollments`
+  ADD CONSTRAINT `fk_enrollments_course` FOREIGN KEY (`ID_Course`) REFERENCES `coursecards` (`ID`),
+  ADD CONSTRAINT `fk_enrollments_users` FOREIGN KEY (`ID_Users`) REFERENCES `users` (`ID_Users`);
+
+--
+-- Ограничения внешнего ключа таблицы `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `fk_users_access` FOREIGN KEY (`ID_Access_rights`) REFERENCES `access_rights` (`ID_Access_rights`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
